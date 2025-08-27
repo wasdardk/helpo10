@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helpo - Professionelle Handwerker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6eff61;
+            --primary-dark: #4ecf47;
+            --accent-red: #FF4D4D;
+            --white: #FFFFFF;
+            --gray: #F5F5F5;
+            --dark-gray: #333333;
+            --light-gray: #f8f8f8;
+            --light-green-1: #e0f8dd;
+            --light-green-2: #d0f0d8;
+            
+            --sprite-size: 96px;
+            --drift: 10px;
+            --tilt: 3deg;
+            --speed-min: 8s;
+            --speed-max: 14s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            background-color: transparent;
+            color: var(--dark-gray);
+            line-height: 1.6;
+            padding-top: 80px;
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .sprite {
+            position: absolute;
+            width: var(--sprite-size);
+            height: var(--sprite-size);
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,.08));
+            will-change: transform;
+            animation: float var(--duration) ease-in-out infinite;
+            opacity: 0.15;
+        }
+
+        .sprite > img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 90%, rgba(0,0,0,0) 100%);
+            mask-image: radial-gradient(circle, rgba(0,0,0,1) 90%, rgba(0,0,0,0) 100%);
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            -webkit-mask-size: cover;
+            mask-size: cover;
+        }
+
+        @keyframes float {
+            0%   { transform: translate3d(0, 0, 0) rotate(var(--r-start)); }
+            50%  { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--r-mid)); }
+            100% { transform: translate3d(0, 0, 0) rotate(var(--r-end)); }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--white);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            font-size: 38px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .logo .hel-letters {
+            color: var(--primary-color);
+        }
+
+        .logo .rest-letters {
+            color: var(--dark-gray);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin: 0 15px;
+            position: relative;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: var(--dark-gray);
+            font-weight: 500;
+            font-size: 18px;
+            transition: color 0.3s;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            padding: 8px 0;
+            position: relative;
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        nav ul li a:hover::after,
+        nav ul li a.active::after {
+            width: 100%;
+        }
+
+        nav ul li a:hover {
+            color: var(--primary-color);
+            text-shadow: 1px 1px 4px rgba(110, 255, 97, 0.3);
+        }
+
+        nav ul li a.active {
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        .language-switcher {
+            display: flex;
+            gap: 10px;
+        }
+
+        .language-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 8px 15px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .language-btn:hover {
+            background-color: var(--gray);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .language-btn.active {
+            background-color: var(--primary-color);
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(110, 255, 97, 0.4);
+        }
+
+        .flag-icon {
+            width: 20px;
+            height: 15px;
+            object-fit: cover;
+            border-radius: 2px;
+        }
+
+        .hero {
+            padding: 120px 0;
+            position: relative;
+            overflow: hidden;
+            background-color: transparent;
+        }
+
+        .hero-content {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .hero-text {
+            flex: 1;
+            max-width: 500px;
+            margin-right: 40px;
+        }
+
+        .title-with-icon {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .tool-icon {
+            width: 80px;
+            height: 80px;
+            margin-top: 5px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+            object-fit: contain;
+            border: 3px solid rgba(255,255,255,0.9);
+            border-radius: 10px;
+            padding: 10px;
+            background-color: rgba(255,255,255,0.4);
+            transform: rotate(-5deg);
+        }
+
+        .tool-icon:hover {
+            transform: rotate(0deg) scale(1.1);
+            filter: drop-shadow(0 8px 15px rgba(0,0,0,0.4));
+        }
+
+        .title-wrapper {
+            flex: 1;
+        }
+
+        .main-title {
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--dark-gray);
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 20px;
+            line-height: 1.5;
+            color: #4D4D4D;
+            font-weight: 400;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 18px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 18px;
+            box-shadow: 0 0 0 4px rgba(110, 255, 97, 0.3), 
+                        0 6px 20px rgba(110, 255, 97, 0.4);
+            transition: all 0.3s ease;
+            animation: pulse 2.5s infinite;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 0 8px rgba(110, 255, 97, 0.3),
+                        0 10px 30px rgba(110, 255, 97, 0.5);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(110, 255, 97, 0.4), 0 6px 20px rgba(110, 255, 97, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(110, 255, 97, 0), 0 6px 20px rgba(110, 255, 97, 0.4); }
+            100% { box-shadow: 0 0 0 0 rgba(110, 255, 97, 0), 0 6px 20px rgba(110, 255, 97, 0.4); }
+        }
+
+        .hero-image-container {
+            flex: 1;
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2),
+                        0 0 0 4px rgba(255,255,255,0.9);
+            transform: scale(1.2);
+            transform-origin: center;
+            transition: all 0.3s ease;
+        }
+
+        .hero-image-container:hover {
+            box-shadow: 0 35px 70px rgba(0,0,0,0.25),
+                        0 0 0 4px rgba(255,255,255,0.95);
+        }
+
+        .comparison-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 75%;
+        }
+
+        .comparison-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .img-before {
+            z-index: 1;
+        }
+
+        .img-after {
+            z-index: 2;
+            clip-path: polygon(0 0, 0 100%, 0 100%, 0 0);
+            transition: clip-path 0.5s ease;
+        }
+
+        .comparison-container.active .img-after {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        .comparison-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .comparison-label {
+            position: absolute;
+            top: 25px;
+            padding: 14px 28px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 30px;
+            font-size: 20px;
+            font-weight: 600;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .label-before {
+            left: 25px;
+            color: #f0f0f0;
+        }
+
+        .label-after {
+            right: 25px;
+            color: var(--primary-color);
+            opacity: 0;
+            transition: opacity 0.3s ease 0.2s;
+        }
+
+        .comparison-container.active .label-after {
+            opacity: 1;
+        }
+
+        .image-caption {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            z-index: 4;
+        }
+
+        .caption-link {
+            display: inline-flex;
+            align-items: center;
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 20px;
+            text-decoration: none;
+            background: rgba(255,255,255,0.95);
+            padding: 14px 28px;
+            border-radius: 50px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .caption-link:hover {
+            transform: translateX(5px);
+            background: var(--white);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        .caption-link svg {
+            margin-left: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .caption-link:hover svg {
+            transform: translateX(5px);
+        }
+
+        .about {
+            padding: 100px 0;
+            background-color: transparent;
+            position: relative;
+        }
+
+        .about-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .about-text {
+            text-align: center;
+            max-width: 800px;
+            margin-bottom: 60px;
+        }
+
+        .about-title {
+            font-size: 38px;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .about-subtitle {
+            font-size: 20px;
+            line-height: 1.5;
+            color: #4D4D4D;
+            font-weight: 400;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .advantages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            width: 100%;
+        }
+
+        .advantage-card {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .advantage-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .advantage-icon {
+            font-size: 48px;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .advantage-card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .advantage-card p {
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.08);
+            font-size: 16px;
+            color: #555;
+        }
+
+        .services {
+            padding: 100px 0;
+            background-color: transparent;
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 38px;
+            margin-bottom: 70px;
+            color: var(--primary-dark);
+            font-weight: 700;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+        }
+
+        .service-card {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 45px 35px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .service-icon {
+            font-size: 52px;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .service-card h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .service-card p {
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.08);
+            font-size: 17px;
+        }
+        
+        .service-image-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .service-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+        
+        .service-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+        
+        .service-image-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--dark-gray);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .contact {
+            padding: 100px 0;
+            background-color: transparent;
+            position: relative;
+        }
+
+        .contact-container {
+            display: flex;
+            gap: 60px;
+        }
+
+        .contact-info {
+            flex: 1;
+        }
+
+        .contact-form {
+            flex: 1;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .contact-icon {
+            font-size: 28px;
+            color: var(--primary-color);
+            margin-right: 20px;
+            min-width: 35px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 500;
+            font-size: 18px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.08);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 18px 22px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 17px;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(110, 255, 97, 0.3),
+                        0 5px 15px rgba(0,0,0,0.12);
+        }
+
+        .form-group textarea {
+            height: 180px;
+            resize: vertical;
+        }
+
+        footer {
+            background-color: var(--dark-gray);
+            color: var(--white);
+            padding: 80px 0 40px;
+            position: relative;
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 50px;
+            margin-bottom: 50px;
+        }
+
+        .footer-logo {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            display: inline-block;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .footer-logo .hel-letters {
+            color: var(--primary-color);
+        }
+
+        .footer-logo .rest-letters {
+            color: var(--white);
+        }
+
+        .footer-about {
+            line-height: 1.7;
+            color: #ccc;
+            margin-bottom: 25px;
+            font-size: 17px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: var(--white);
+            font-size: 22px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .social-link:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(110, 255, 97, 0.5);
+        }
+
+        .footer-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: var(--white);
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 15px;
+        }
+
+        .footer-links a {
+            color: #ccc;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            font-size: 17px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+            transform: translateX(5px);
+            text-shadow: 1px 1px 4px rgba(110, 255, 97, 0.4);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 16px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .footer-disclaimer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #999;
+            line-height: 1.6;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .footer-legal {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-legal a {
+            color: #ccc;
+            text-decoration: none;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .footer-legal a:hover {
+            color: var(--primary-color);
+        }
+
+        .legal-page {
+            padding: 120px 0 80px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .legal-page h1 {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: var(--primary-dark);
+            text-align: center;
+        }
+
+        .legal-page h2 {
+            font-size: 24px;
+            margin: 30px 0 15px;
+            color: var(--primary-dark);
+        }
+
+        .legal-page p, .legal-page ul {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .legal-page ul {
+            padding-left: 20px;
+        }
+
+        .legal-page li {
+            margin-bottom: 10px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: var(--dark-gray);
+            cursor: pointer;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .form-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        .form-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .form-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 1200px) {
+            .hero-image-container {
+                transform: scale(1.2);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .hero-content {
+                flex-direction: column;
+                gap: 60px;
+            }
+            
+            .hero-text {
+                max-width: 100%;
+                text-align: center;
+                margin-right: 0;
+            }
+            
+            .title-with-icon {
+                justify-content: center;
+            }
+            
+            .hero-image-container {
+                transform: scale(1);
+                width: 100%;
+                max-width: 700px;
+                margin: 0 auto;
+            }
+            
+            .main-title {
+                font-size: 32px;
+            }
+            
+            .subtitle {
+                font-size: 18px;
+            }
+
+            .contact-container {
+                flex-direction: column;
+                gap: 50px;
+            }
+            
+            .service-image {
+                height: 180px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-wrap: wrap;
+            justify-content: space-between;
+            padding: 0 15px;
+            gap: 15px;
+            position: relative;
+            min-height: 60px;
+            align-items: center;
+            height: auto;
+        }
+
+            nav {
+                order: 3;
+                width: 100%;
+                margin-top: 20px;
+                display: none;
+            }
+
+            nav.active {
+                display: block;
+            }
+
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .menu-toggle {
+                display: block;
+                order: 2;
+            }
+
+            .logo {
+                order: 1;
+                font-size: 32px;
+            }
+
+            .language-switcher {
+                order: 4;
+                margin-top: 20px;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .hero {
+                padding: 100px 0;
+            }
+
+            .section-title {
+                font-size: 32px;
+                margin-bottom: 60px;
+            }
+
+            .services {
+                padding: 90px 0;
+            }
+            
+            .about {
+                padding: 90px 0;
+            }
+            
+            .contact {
+                padding: 90px 0;
+            }
+
+            .tool-icon {
+                width: 65px;
+                height: 65px;
+            }
+            
+            .service-image {
+                height: 150px;
+            }
+            
+            .service-image-title {
+                font-size: 20px;
+            }
+
+            .footer-legal {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .logo {
+                font-size: 34px;
+            }
+
+            .btn {
+                padding: 16px 32px;
+                font-size: 17px;
+            }
+
+            .footer-logo {
+                font-size: 30px;
+            }
+            
+            .footer-title {
+                font-size: 20px;
+                margin-bottom: 25px;
+            }
+            
+            .comparison-label {
+                font-size: 18px;
+                padding: 12px 24px;
+            }
+            
+            .caption-link {
+                font-size: 18px;
+                padding: 12px 24px;
+            }
+
+            .tool-icon {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .service-image {
+                height: 130px;
+            }
+            
+            .service-image-title {
+                font-size: 18px;
+            }
+            
+            .language-btn {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+            
+            .flag-icon {
+                width: 16px;
+                height: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Фон -->
+    <div class="bg-layer" id="bg"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-container container">
+            <a href="#" class="logo" id="logo-top">
+                <span class="hel-letters">Hel</span>
+                <span class="rest-letters">po</span>
+            </a>
+
+            <button class="menu-toggle">☰</button>
+
+            <nav id="main-nav">
+                <ul>
+                    <li><a href="#" class="active">Startseite</a></li>
+                    <li><a href="#about">Über uns</a></li>
+                    <li><a href="#services">Leistungen</a></li>
+                    <li><a href="#contact">Kontakt</a></li>
+                </ul>
+            </nav>
+
+            <div class="language-switcher">
+                <button class="language-btn active">
+                    <img src="https://i.postimg.cc/4dkrfYYK/2025-08-19-220304.png" alt="Deutsch" class="flag-icon">
+                    DE
+                </button>
+                <button class="language-btn">
+                    <img src="https://i.postimg.cc/dVDM4PM0/2025-08-19-220351.png" alt="Русский" class="flag-icon">
+                    RU
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Modern Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <div class="title-with-icon">
+                        <!-- Иконка toolbox -->
+                        <img src="https://i.postimg.cc/j5N9SY6V/free-icon-tool-box-10723318.png" alt="Toolbox Icon" class="tool-icon">
+                        <div class="title-wrapper">
+                            <h1 class="main-title">Helpo – vertraute Handwerker, jetzt professionell organisiert.</h1>
+                            <p class="subtitle">Hier finden Sie geprüfte Fachkräfte, die offiziell, zuverlässig und unkompliziert arbeiten.</p>
+                            <a href="#contact" class="btn">Kostenlose Beratung</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hero-image-container">
+                    <div class="comparison-container" id="comparison">
+                        <img src="https://i.postimg.cc/8PhxYN7r/im1.jpg" alt="Vorher" class="comparison-img img-before">
+                        <img src="https://i.postimg.cc/ryfTS1vd/im2.png" alt="Nachher" class="comparison-img img-after">
+                        
+                        <div class="comparison-overlay">
+                            <div class="comparison-label label-before">VORHER</div>
+                            <div class="comparison-label label-after">NACHHER</div>
+                        </div>
+                        
+                        <div class="image-caption">
+                            <a href="#" class="caption-link" id="toggleComparison">
+                                Sehen Sie das Ergebnis
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="#6eff61" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <div class="about-container">
+                <div class="about-text">
+                    <h2 class="about-title">Über uns</h2>
+                    <p class="about-subtitle">Wir vereinen die besten Fachkräfte, damit Renovierungen und Bauvorhaben stressfrei und ohne unangenehme Überraschungen ablaufen</p>
+                </div>
+                
+                <div class="advantages-grid">
+                    <div class="advantage-card">
+                        <div class="advantage-icon">✅</div>
+                        <h3>Zuverlässigkeit</h3>
+                        <p>Alle unsere Handwerker sind geprüft und zertifiziert, damit Sie sich auf die Qualität der Arbeit verlassen können.</p>
+                    </div>
+                    
+                    <div class="advantage-card">
+                        <div class="advantage-icon">🎯</div>
+                        <h3>Qualität</h3>
+                        <p>Wir arbeiten nur mit hochwertigen Materialien und achten auf jeden Detail, um perfekte Ergebnisse zu liefern.</p>
+                    </div>
+                    
+                    <div class="advantage-card">
+                        <div class="advantage-icon">⏱</div>
+                        <h3>Pünktlichkeit</h3>
+                        <p>Wir halten uns strikt an vereinbarte Termine und garantieren die Einhaltung aller Fristen.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="services">
+        <div class="container">
+            <h2 class="section-title">Unsere Leistungen</h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-image-container">
+                        <img src="https://i.postimg.cc/Mpcv7Fkz/pexels-shkrabaanthony-5493670.jpg" alt="Renovierung & Sanierung" class="service-image">
+                        <h3 class="service-image-title">1. Renovierung & Sanierung</h3>
+                    </div>
+                    <p>Wir kümmern uns um kleine und große Renovierungen – von der Badsanierung bis zur kompletten Wohnung. Qualität ohne Stress und Überraschungen.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-image-container">
+                        <img src="https://i.postimg.cc/J4zynhPD/andrew-itaga-r-MVj-OX8nm2-U-unsplash.jpg" alt="Maler- & Tapezierarbeiten" class="service-image">
+                        <h3 class="service-image-title">2. Maler- & Tapezierarbeiten</h3>
+                    </div>
+                    <p>Frische Farben und moderne Tapeten verleihen Ihren Räumen ein neue Leben. Sauber, zuverlässig und genau nach Ihren Wünschen.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-image-container">
+                        <img src="https://i.postimg.cc/pVZR1bKP/ernys-gr-I-lgh-Nq-MI-unsplash.jpg" alt="Bodenverlegation" class="service-image">
+                        <h3 class="service-image-title">3. Bodenverlegung</h3>
+                    </div>
+                    <p>Ob Parkett, Laminat oder Fliesen – wir verlegen Böden fachgerecht und langlebig, damit Ihr Zuhause stabil und schön bleibt.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2 class="section-title">Kontakt</h2>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3>Kontaktinformationen</h3>
+                    <div class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <div>
+                            <h4>Telefon</h4>
+                            <p>+48 726 635 397 (WhatsApp)</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">✉️</div>
+                        <div>
+                            <h4>Email</h4>
+                            <p>helpo.ost@gmail.com</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <h3>Kontaktformular</h3>
+                    <div id="form-message" class="form-message"></div>
+                    <form id="contactForm" action="https://formspree.io/f/xgvleged" method="POST">
+                        <div class="form-group">
+                            <label for="name">Name</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Nachricht</label>
+                            <textarea id="message" name="message" required></textarea>
+                        </div>
+                        <button type="submit" class="btn">Nachricht senden</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-container">
+                <div class="footer-col">
+                    <a href="#" class="footer-logo" id="footer-logo">
+                        <span class="hel-letters">Hel</span>
+                        <span class="rest-letters">po</span>
+                    </a>
+                    <p class="footer-about">Helpo – vertraute Handwerker, jetzt professionell organisiert.</p>
+                </div>
+                <div class="footer-col">
+                    <h3 class="footer-title">Leistungen</h3>
+                    <ul class="footer-links">
+                        <li><a href="#services">Unterstützung bei der Suche nach Fachkräften für Renovierung</a></li>
+                        <li><a href="#services">Organisation von zuverlässigen Reparaturdiensten</a></li>
+                        <li><a href="#services">Vermittlung von Experten für Badsanierung</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3 class="footer-title">Kontakt</h3>
+                    <ul class="footer-links">
+                        <li><a href="tel:+48726635397">+48 726 635 397 (WhatsApp)</a></li>
+                        <li><a href="mailto:helpo.ost@gmail.com">helpo.ost@gmail.com</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-legal">
+                <a href="?page=impressum">Impressum</a>
+                <a href="?page=datenschutz">Datenschutzerklärung</a>
+                <a href="?page=haftungsausschluss">Haftungsausschluss</a>
+            </div>
+            
+            <div class="copyright">
+                <p class="footer-disclaimer">Helpo ist eine Vermittlungsplattform. Wir bieten selbst keine Handwerksleistungen an. Für die Durchführung und Qualität der Arbeiten sind ausschließlich die beauftragten Handwerker verantwortlich.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Impressum Page Content (hidden by default) -->
+    <div id="impressum-content" style="display: none;">
+        <section class="legal-page">
+            <div class="container">
+                <h1>Impressum</h1>
+                <h2>Angaben gemäß § 5 TMG:</h2>
+                <p>Helpo Handwerkervermittlung</p>
+                
+                <h2>Postanschrift:</h2>
+                <p>Musterstraße 123<br>12345 Musterstadt</p>
+                
+                <h2>Kontakt:</h2>
+                <p>Telefon: +48 726 635 397<br>
+                E-Mail: helpo.ost@gmail.com</p>
+                
+                <h2>Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV:</h2>
+                <p>Helpo Handwerkervermittlung</p>
+                
+                <h2>Haftungsausschluss:</h2>
+                <p>Die Inhalte unserer Seiten wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen.</p>
+                
+                <h2>Urheberrecht:</h2>
+                <p>Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Beiträge Dritter sind als solche gekennzeichnet.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Datenschutz Page Content (hidden by default) -->
+    <div id="datenschutz-content" style="display: none;">
+        <section class="legal-page">
+            <div class="container">
+                <h1>Datenschutzerklärung</h1>
+                <p>Wir nehmen den Schutz Ihrer persönlichen Daten sehr ernst. Die Verarbeitung Ihre personenbezogenen Daten erfolgt stets im Einklang mit der Datenschutz-Grundverordnung (DSGVO).</p>
+                
+                <h2>1. Verantwortlicher</h2>
+                <p>Verantwortlich für die Datenverarbeitung ist:<br>
+                Helpo Handwerkervermittlung</p>
+                
+                <h2>2. Erhebung und Speicherung personenbezogener Daten</h2>
+                <p>Мы обрабатываем только те данные, которые вы предоставляете нам добровольно (например, через контактную форму, WhatsApp, электронную почту или телефон).</p>
+                
+                <h2>3. Zweck der Verarbeitung</h2>
+                <ul>
+                    <li>Vermittlung von Handwerksleistungen</li>
+                    <li>Organisation von Terminen</li>
+                    <li>Kommunikation mit Kunden und Partnern</li>
+                </ul>
+                
+                <h2>4. Weitergabe von Daten</h2>
+                <p>Ihre Daten werden ausschließlich an unsere Partnerbetriebe weitergegeben, sofern dies zur Durchführung der gewünschten Leistung erforderlich ist.</p>
+                
+                <h2>5. Speicherung</h2>
+                <p>Wir speichern personenbezogene Daten nur so lange, wie es für die Erfüllung des Zweckes notwendig ist bzw. wie es gesetzliche Bestimmungen verlangen.</p>
+                
+                <h2>6. Ihre Rechte</h2>
+                <p>Sie haben jederzeit das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung Ihrer Daten.</p>
+                <p>Kontakt für Datenschutzanfragen: helpo.ost@gmail.com</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Haftungsausschluss Page Content (hidden by default) -->
+    <div id="haftungsausschluss-content" style="display: none;">
+        <section class="legal-page">
+            <div class="container">
+                <h1>Haftungsausschluss</h1>
+                
+                <h2>Inhalte</h2>
+                <p>Alle Inhalte dieser Website wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen.</p>
+                
+                <h2>Vermittlungsplatform</h2>
+                <p>Wir sind kein ausführendes Handwerksunternehmen, sondern vermitteln ausschließlich den Kontakt zwischen Kunden und selbstständig tätigen Handwerksbetrieben bzw. Firmen.</p>
+                <p>Für die Durchführung, Qualität oder Mangelfreiheit der Handwerksarbeiten übernehmen wir keine Haftung.</p>
+                <p>Vertragliche Beziehungen entstehen ausschließlich zwischen dem Kunden und dem beauftragten Handwerksbetrieb.</p>
+                
+                <h2>Verlinkungen</h2>
+                <p>Unsere Website enthält Links zu externen Webseiten Dritter, auf deren Inhalte wir keinen Einfluss haben. Für diese Inhalte übernehmen wir keine Verantwortung.</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Инициализация фона
+        const IMAGES = [
+            'https://i.postimg.cc/QC6L7gy1/25371.png',
+            'https://i.postimg.cc/4ysS48Xs/wrench.png',
+            'https://i.postimg.cc/vBRKkYj1/toolbox.png',
+            'https://i.postimg.cc/TYTzTPPg/jackhammer.png',
+            'https://i.postimg.cc/JnJfzDJc/rotary-hammer.png',
+            'https://i.postimg.cc/9Qg58jCT/screw.png',
+            'https://i.postimg.cc/v85yQjtF/nail.png',
+            'https://i.postimg.cc/1tqQVYxF/measuring-tape.png'
+        ];
+
+        const layer = document.getElementById('bg');
+
+        function pseudoRandom(seed) {
+            let x = Math.sin(seed) * 10000;
+            return x - Math.floor(x);
+        }
+
+        function placeImages() {
+            layer.innerHTML = '';
+            const contentHeight = document.body.scrollHeight;
+            const cols = 4;
+            const rows = Math.ceil(contentHeight / (window.innerHeight / 2));
+            let seed = 1;
+
+            for (let i = 0; i < cols * rows; i++) {
+                const wrap = document.createElement('div');
+                wrap.className = 'sprite';
+
+                const img = document.createElement('img');
+                const imgSrc = IMAGES[i % IMAGES.length];
+                img.src = imgSrc;
+                img.alt = '';
+                img.loading = 'lazy';
+                wrap.appendChild(img);
+
+                const col = i % cols;
+                const row = Math.floor(i / cols);
+
+                const cellWidth = window.innerWidth / cols;
+                const cellHeight = contentHeight / rows;
+
+                const randX = pseudoRandom(seed++) * (cellWidth - 96);
+                const randY = pseudoRandom(seed++) * (cellHeight - 96);
+
+                const x = col * cellWidth + randX;
+                const y = row * cellHeight + randY;
+
+                wrap.style.left = x + 'px';
+                wrap.style.top = y + 'px';
+
+                const drift = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--drift'));
+                const tilt = getComputedStyle(document.documentElement).getPropertyValue('--tilt');
+                const dx = (pseudoRandom(seed++) * drift * 2 - drift).toFixed(2) + 'px';
+                const dy = (pseudoRandom(seed++) * drift * 2 - drift).toFixed(2) + 'px';
+                const rStart = (pseudoRandom(seed++) * 2 - 1) * parseFloat(tilt);
+                const rMid = (pseudoRandom(seed++) * 2 - 1) * parseFloat(tilt);
+                const rEnd = (pseudoRandom(seed++) * 2 - 1) * parseFloat(tilt);
+
+                const dMin = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--speed-min'));
+        const dMax = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--speed-max'));
+        const duration = (dMin + pseudoRandom(seed++) * (dMax - dMin)).toFixed(2) + 's';
+        const delay = (pseudoRandom(seed++) * 4 - 2).toFixed(2) + 's';
+
+        wrap.style.setProperty('--dx', dx);
+        wrap.style.setProperty('--dy', dy);
+        wrap.style.setProperty('--r-start', rStart + 'deg');
+        wrap.style.setProperty('--r-mid', rMid + 'deg');
+        wrap.style.setProperty('--r-end', rEnd + 'deg');
+        wrap.style.setProperty('--duration', duration);
+        wrap.style.animationDelay = delay;
+
+        layer.appendChild(wrap);
+    }
+}
+
+// Инициализация при загрузке и ресайзе
+document.addEventListener('DOMContentLoaded', () => {
+    placeImages();
+    
+    const heroImage = document.querySelector('.hero-image-container');
+    const heroText = document.querySelector('.hero-text');
+    
+    heroText.style.opacity = '1';
+    heroText.style.transform = 'translateY(0)';
+    
+    heroImage.style.opacity = '1';
+    heroImage.style.transform = 'translateY(0) scale(1.2)';
+    
+    // Highlight active menu item on scroll
+    highlightActiveMenuItem();
+    
+    // Check if we need to show legal pages
+    checkUrlForLegalPages();
+});
+
+window.addEventListener('resize', () => {
+    clearTimeout(window.__bg_r);
+    window.__bg_r = setTimeout(placeImages, 120);
+});
+
+// Mobile menu toggle
+const menuToggle = document.querySelector('.menu-toggle');
+const mainNav = document.getElementById('main-nav');
+
+menuToggle.addEventListener('click', () => {
+    mainNav.classList.toggle('active');
+});
+
+// Language switcher
+const languageBtns = document.querySelectorAll('.language-btn');
+
+languageBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        languageBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    });
+});
+
+// Smooth scrolling for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        
+        const targetId = this.getAttribute('href');
+        if (targetId === '#') {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+            return;
+        }
+        
+        const targetElement = document.querySelector(targetId);
+        if (targetElement) {
+            window.scrollTo({
+                top: targetElement.offsetTop - 80,
+                behavior: 'smooth'
+            });
+            
+            // Update active menu item
+            document.querySelectorAll('nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+            mainNav.classList.remove('active');
+        }
+    });
+});
+
+// Scroll to top when clicking logo
+document.getElementById('logo-top').addEventListener('click', function(e) {
+    e.preventDefault();
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+    
+    // Update active menu item
+    document.querySelectorAll('nav a').forEach(link => {
+        link.classList.remove('active');
+    });
+    document.querySelector('nav a[href="#"]').classList.add('active');
+});
+
+document.getElementById('footer-logo').addEventListener('click', function(e) {
+    e.preventDefault();
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+});
+
+// Highlight active menu item on scroll
+function highlightActiveMenuItem() {
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('nav a');
+    
+    window.addEventListener('scroll', () => {
+        let current = '';
+        
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.clientHeight;
+            
+            if (pageYOffset >= (sectionTop - 100)) {
+                current = section.getAttribute('id');
+            }
+        });
+        
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${current}` || 
+                (current === '' && link.getAttribute('href') === '#')) {
+                link.classList.add('active');
+            }
+        });
+    });
+}
+
+// Comparison functionality
+const comparison = document.getElementById('comparison');
+const toggleBtn = document.getElementById('toggleComparison');
+let isBefore = true;
+
+// Click handler
+toggleBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    isBefore = !isBefore;
+    updateComparison();
+});
+
+// Touch handling for mobile swipe
+let touchStartX = 0;
+let isTouching = false;
+
+comparison.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    isTouching = true;
+});
+
+comparison.addEventListener('touchmove', (e) => {
+    if (!isTouching) return;
+    const currentX = e.touches[0].clientX;
+    if (currentX > touchStartX + 50 && !isBefore) {
+        isBefore = true;
+        updateComparison();
+        isTouching = false;
+    } else if (currentX < touchStartX - 50 && isBefore) {
+        isBefore = false;
+        updateComparison();
+        isTouching = false;
+    }
+});
+
+comparison.addEventListener('touchend', () => {
+    isTouching = false;
+});
+
+// Mouse handling for desktop hover
+comparison.addEventListener('mouseenter', () => {
+    if (window.innerWidth > 992) {
+        isBefore = false;
+        updateComparison();
+    }
+});
+
+comparison.addEventListener('mouseleave', () => {
+    if (window.innerWidth > 992) {
+        isBefore = true;
+        updateComparison();
+    }
+});
+
+function updateComparison() {
+    if (isBefore) {
+        comparison.classList.remove('active');
+        toggleBtn.innerHTML = 'Sehen Sie das Ergebnis <svg width="18" height="18" viewBox="0 0 24 24" fill="#6eff61" xmlns="http://www.w3.org/2000/svg"><path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    } else {
+        comparison.classList.add('active');
+        toggleBtn.innerHTML = 'Vorher anzeigen <svg width="18" height="18" viewBox="0 0 24 24" fill="#6eff61" xmlns="http://www.w3.org/2000/svg"><path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+}
+
+// Check URL for legal pages
+function checkUrlForLegalPages() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const page = urlParams.get('page');
+    
+    if (page === 'impressum') {
+        // Hide main content and show impressum
+        document.querySelector('header').style.display = 'none';
+        document.querySelector('.hero').style.display = 'none';
+        document.querySelector('.about').style.display = 'none';
+        document.querySelector('.services').style.display = 'none';
+        document.querySelector('.contact').style.display = 'none';
+        document.querySelector('footer').style.display = 'none';
+        document.getElementById('impressum-content').style.display = 'block';
+    } else if (page === 'datenschutz') {
+        // Hide main content and show datenschutz
+        document.querySelector('header').style.display = 'none';
+        document.querySelector('.hero').style.display = 'none';
+        document.querySelector('.about').style.display = 'none';
+        document.querySelector('.services').style.display = 'none';
+        document.querySelector('.contact').style.display = 'none';
+        document.querySelector('footer').style.display = 'none';
+        document.getElementById('datenschutz-content').style.display = 'block';
+    } else if (page === 'haftungsausschluss') {
+        // Hide main content and show haftungsausschluss
+        document.querySelector('header').style.display = 'none';
+        document.querySelector('.hero').style.display = 'none';
+        document.querySelector('.about').style.display = 'none';
+        document.querySelector('.services').style.display = 'none';
+        document.querySelector('.contact').style.display = 'none';
+        document.querySelector('footer').style.display = 'none';
+        document.getElementById('haftungsausschluss-content').style.display = 'block';
+    }
+}
+
+// Form submission handling with Formspree
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const form = e.target;
+    const formMessage = document.getElementById('form-message');
+    
+    // Simple form validation
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const message = document.getElementById('message').value;
+    
+    if (!name || !email || !message) {
+        formMessage.textContent = 'Bitte füllen Sie alle Felder aus.';
+        formMessage.className = 'form-message error';
+        formMessage.style.display = 'block';
+        return;
+    }
+    
+    // Show loading state
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Wird gesendet...';
+    submitBtn.disabled = true;
+    
+    // Create FormData object
+    const formData = new FormData(form);
+    
+    // Send form data to Formspree
+    fetch(form.action, {
+        method: form.method,
+        body: formData,
+        headers: {
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => {
+        if (response.ok) {
+            // Success message
+            formMessage.textContent = 'Vielen Dank für Ihre Nachricht! Wir werden uns in Kürze bei Ihnen melden.';
+            formMessage.className = 'form-message success';
+            formMessage.style.display = 'block';
+            
+            // Reset form
+            form.reset();
+        } else {
+            throw new Error('Form submission failed');
+        }
+    })
+    .catch(error => {
+        // Error message
+        formMessage.textContent = 'Es ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut oder kontaktieren Sie uns direkt per E-Mail.';
+        formMessage.className = 'form-message error';
+        formMessage.style.display = 'block';
+    })
+    .finally(() => {
+        // Restore button state
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+        
+        // Hide message after 5 seconds
+        setTimeout(() => {
+            formMessage.style.display = 'none';
+        }, 5000);
+    });
+});
+</script>
+</body>
+</html>
